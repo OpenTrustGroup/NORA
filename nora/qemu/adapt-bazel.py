@@ -7,7 +7,8 @@
 # only. bazel/ree/ is a farm of symlinks into build/bazel/ree/ (build/
 # bazel_symlink.sh); this replaces two of its links with edited copies and
 # leaves build/ as it is:
-#   WORKSPACE    rules_nbl from nora/qemu/rules_nbl/, not the upstream Gerrit;
+#   WORKSPACE    rules_nbl from nora/qemu/rules_nbl/, not the upstream Gerrit (or,
+#                on NORA-dev, not third_party/rules_nbl/);
 #                no linux 4.9, 4.19 or 5.4 tree; gRPC's extra dependencies
 #                from nora/qemu/bazel/, which names the Go SDK by its
 #                checksum (rules_go would otherwise ask golang.org for its
@@ -46,8 +47,8 @@ def drop_repo(name):
 
 
 edit('WORKSPACE', [
-    ('rules_nbl from Gerrit',
-     r'^git_repository\(\n    name = "io_bazel_rules_nbl",\n.*?^\)\n',
+    ('rules_nbl from Gerrit or third_party/',
+     r'^(git|local)_repository\(\n    name = "io_bazel_rules_nbl",\n.*?^\)\n',
      'local_repository(\n    name = "io_bazel_rules_nbl",\n'
      '    path = "../../nora/qemu/rules_nbl",\n)\n'),
     drop_repo('linux_4.9'), drop_repo('linux_4.19'), drop_repo('linux_5.4'),
