@@ -10,6 +10,9 @@ genrule(
         "@ree//:socat",
         "@ree//:iperf3",
         "@gcc//:libstdc++.so",
+        "@scripts//:guest_test_inittab",
+        "@scripts//:guest_test_console",
+        "@scripts//:guest_test_mount",
     ],
     outs = ["rootfs/filesystem.cpio.gz"],
     cmd = """
@@ -37,6 +40,10 @@ file /bin/iperf3 $$(realpath $${IPERF_OUT})/bin/iperf3 755 0 0
 file /lib/libiperf.so.0.0.0 $$(realpath $${IPERF_OUT})/lib/libiperf.so.0.0.0 755 0 0
 slink /lib/libiperf.so.0 /lib/libiperf.so.0.0.0 755 0 0
 slink /lib/libiperf.so /lib/libiperf.so.0.0.0 755 0 0
+dir /test_utils 755 0 0
+file /etc/inittab.guest_test $$(realpath $(location @scripts//:guest_test_inittab)) 644 0 0
+file /bin/guest_test_console $$(realpath $(location @scripts//:guest_test_console)) 755 0 0
+file /bin/mount_test_utils $$(realpath $(location @scripts//:guest_test_mount)) 755 0 0
 EOF
 
     pushd $(@D) > /dev/null
