@@ -56,6 +56,8 @@ echo '{ "labels": [ "//build/bootfs:bootdata-combo-qemu-virt" ] }' > "$Q/bootfs"
 # garnet/packages/venus-hee and build/packages/bootfs, and with them sources
 # NORA does not publish. The same args.gn and .config otherwise (VENUS_TEE:
 # set-venus's --tee; none by default, as NORA has no TEE).
+# otg_verification_venue: NORA-dev's image carries what the OTG CI tests
+# on venus-ci (Fxfs in /boot, the guest test utilities).
 d=out/venus-hee/arm64
 mkdir -p "$d"; rm -rf out/arm64; ln -s "$ROOT/$d" out/arm64
 {
@@ -66,6 +68,7 @@ mkdir -p "$d"; rm -rf out/arm64; ln -s "$ROOT/$d" out/arm64
   echo 'nebula_tee_services = false'
   echo 'zircon_nebula_api = true'
   echo 'bootfs_cmdline_vendor = "//vendor/otg"'
+  echo 'otg_verification_venue = true'
   if [ -n "${CCACHE_DIR:-}" ] && [ -d "$CCACHE_DIR" ]; then echo 'use_ccache = true'; fi
   echo 'fuchsia_packages = [ "out/nora/packages/nora", "out/nora/packages/bootfs" ]'
 } > "$d/args.gn"
