@@ -10,7 +10,20 @@
         "garnet/packages/nebula/config/sos_qemu",
         "garnet/packages/nebula/prod/qemu_drivers",
         "garnet/packages/nebula/prod/filesystems",
-        "garnet/packages/prod/guest_tool"
+        "garnet/packages/prod/guest_tool",
+        "garnet/packages/otg/prod/guest_runner",
+        "garnet/packages/otg/experimental/linux_guest",
+        "garnet/packages/otg/experimental/zircon_guest",
+        "garnet/packages/otg/tests/guest_virtualization",
+        "garnet/packages/otg/tests/vmm",
+        "garnet/packages/otg/config/modern_rust_crates",
+        "garnet/packages/otg/config/zenoh_crates",
+        "garnet/packages/otg/config/fxfs",
+        "garnet/packages/otg/config/rust_coverage",
+        "garnet/packages/otg/config/virtio_devices",
+        "garnet/packages/otg/tests/asan_smoke",
+        "garnet/packages/tests/guest",
+        "garnet/packages/tests/littlefs"
     ],
     "packages": {
         "block": "//garnet/drivers/block/block",
