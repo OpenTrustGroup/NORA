@@ -58,6 +58,8 @@ echo '{ "labels": [ "//build/bootfs:bootdata-combo-qemu-virt" ] }' > "$Q/bootfs"
 # set-venus's --tee; none by default, as NORA has no TEE).
 # otg_verification_venue: NORA-dev's image carries what the OTG CI tests
 # on venus-ci (Fxfs in /boot, the guest test utilities).
+# zircon_nora: Rust code calls this zircon, whose binary interface is not in
+# every detail Nebula's (build/otg/config.gni).
 d=out/venus-hee/arm64
 mkdir -p "$d"; rm -rf out/arm64; ln -s "$ROOT/$d" out/arm64
 {
@@ -69,6 +71,7 @@ mkdir -p "$d"; rm -rf out/arm64; ln -s "$ROOT/$d" out/arm64
   echo 'zircon_nebula_api = true'
   echo 'bootfs_cmdline_vendor = "//vendor/otg"'
   echo 'otg_verification_venue = true'
+  echo 'zircon_nora = true'
   if [ -n "${CCACHE_DIR:-}" ] && [ -d "$CCACHE_DIR" ]; then echo 'use_ccache = true'; fi
   echo 'fuchsia_packages = [ "out/nora/packages/nora", "out/nora/packages/bootfs" ]'
 } > "$d/args.gn"
