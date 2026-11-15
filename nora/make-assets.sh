@@ -7,7 +7,7 @@
 # kept in git, from where their makers publish them. Nothing comes from
 # another product's release. Run in a NORA checkout after `jiri update`:
 #
-#   nora/make-assets.sh OUT_DIR [--linaro FILE]
+#   nora/make-assets.sh OUT_DIR [--linaro FILE] [--fidl-modern DIR]
 #
 # OUT_DIR gets the tarballs and ASSETS.sha256 for them; publish them as a
 # release of the NORA repository and copy ASSETS.sha256 over
@@ -32,6 +32,14 @@
 #   nora-qemu-subprojects.tar.xz
 #       third_party/qemu/subprojects/: the subprojects QEMU's meson wraps
 #       pin, from their git repositories at the pinned revisions.
+#   nora-modern-linux-x64.tar.xz (NORA-dev)
+#       buildtools/.modern/: the Rust, clang, Go and GN toolchains
+#       buildtools/modern.ensure pins, from CIPD, which nebula-dev's
+#       modern Rust crates and FIDL bindings build with; and
+#       buildtools/fidl-modern/: fidlc, fidlgen_hlcpp and fidlgen_rust,
+#       built from Fuchsia's F6 (they have no CIPD package), from
+#       --fidl-modern DIR or else the checkout's buildtools/fidl-modern/.
+#       Links in buildtools/linux-x64/ name them where the GN files look.
 #
 # The bazel workspaces refer to the build's outputs, so run this in a
 # checkout nora/build.sh has built (with the previous assets, or with
@@ -50,12 +58,14 @@ BAZEL_VERSION=4.0.0
 BAZEL_SHA256=7bee349a626281fc8b8d04a7a0b0358492712377400ab12533aeb39c2eb2b901
 QEMU_SUBPROJECTS="berkeley-softfloat-3 berkeley-testfloat-3 dtc keycodemapdb"
 
-[ $# -ge 1 ] || { echo "usage: $0 OUT_DIR [--linaro FILE]" >&2; exit 1; }
+[ $# -ge 1 ] || { echo "usage: $0 OUT_DIR [--linaro FILE] [--fidl-modern DIR]" >&2; exit 1; }
 OUT=$(realpath -m "$1"); shift
 LINARO_FILE=
+FIDL_MODERN="$ROOT/buildtools/fidl-modern"
 while [ $# -gt 0 ]; do
   case $1 in
     --linaro) LINARO_FILE=$(realpath "$2"); shift 2 ;;
+    --fidl-modern) FIDL_MODERN=$(realpath "$2"); shift 2 ;;
     *) echo "unknown option: $1" >&2; exit 1 ;;
   esac
 done
@@ -100,6 +110,26 @@ sed -n 's|^fuchsia/clang/${platform} git_revision:||p' "$ROOT/nora/buildtools.en
   > "$W/b/buildtools/linux-x64/clang.stamp"
 [ -s "$W/b/buildtools/linux-x64/clang.stamp" ]
 pack nora-buildtools-linux-x64.tar.xz "$W/b" buildtools/linux-x64
+
+# The modern toolchains from CIPD, in a root of their own (cipd owns its
+# root and deletes what its ensure file does not name), and the F6 FIDL
+# tools; linux-x64/ links to them as buildtools/update.sh does.
+echo "== modern toolchains"
+M="$W/m/buildtools"
+mkdir -p "$M/linux-x64" "$M/fidl-modern"
+"$ROOT/buildtools/cipd" ensure -ensure-file "$ROOT/buildtools/modern.ensure" \
+  -root "$M/.modern" -log-level warning
+rm -rf "$M/.modern/.cipd"
+for t in fidlc fidlgen_hlcpp fidlgen_rust; do
+  [ -x "$FIDL_MODERN/$t" ] || { echo "error: no $FIDL_MODERN/$t (--fidl-modern)" >&2; exit 1; }
+  cp "$FIDL_MODERN/$t" "$M/fidl-modern/"
+done
+for t in rust-modern clang-modern go-modern; do
+  ln -s "../.modern/$t" "$M/linux-x64/$t"
+done
+ln -s ../fidl-modern "$M/linux-x64/fidl-modern"
+pack nora-modern-linux-x64.tar.xz "$W/m" buildtools/.modern buildtools/fidl-modern \
+  buildtools/linux-x64
 
 # Linaro's GCC, renamed to the directory the build expects.
 echo "== gcc-linaro"

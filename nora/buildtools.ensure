@@ -9,8 +9,12 @@
 $VerifiedPlatform linux-amd64
 
 infra/ninja/${platform} version:1.8.2
-infra/tools/gn/${platform} gn_version:547759
 fuchsia/tools/godepfile/${platform} git_revision:6922d7833617841e853a0be52a285f6cd07a0a10
+
+# GN with native Rust support (rust_library, rust_proc_macro), which the
+# crate pool under third_party/rust-crates needs: the revision
+# buildtools/modern.ensure pins. NORA-dev only; NORA's is gn_version:547759.
+gn/gn/${platform} git_revision:90294ccdcf9334ed25a76ac9b67689468e506342
 
 @Subdir clang
 fuchsia/clang/${platform} git_revision:0916ed75b2698f7ec638ea19b477352b72263e8a
