@@ -50,6 +50,21 @@ v2.1.0), import that manifest at the release's tag instead:
             revision="refs/tags/NORA-v2.1.0"/>
 ```
 
+### NORA-dev
+
+The branch `NORA-dev` is NORA with the Open Trust Group's work in
+progress: the forks it changes follow their branch `NORA-dev`, every other
+project is NORA's. To check it out, import `manifest/NORA-dev` from this
+repository's branch `NORA-dev` in `.jiri_manifest` (above):
+
+```xml
+    <import name="NORA" manifest="manifest/NORA-dev" root=""
+            remote="https://github.com/OpenTrustGroup/NORA" remotebranch="NORA-dev"/>
+```
+
+It builds and runs as NORA does, and its image carries the work's
+packages and tests.
+
 ## Run on QEMU
 
 ```sh
@@ -67,8 +82,8 @@ consoles open as tmux windows rather than terminal windows.
 
 ## What is in here
 
-- `manifest/NORA`: the projects, for jiri; `manifest/NORA-<version>`: a
-  release's, locked.
+- `manifest/NORA`: the projects, for jiri; `manifest/NORA-dev`, NORA-dev's;
+  `manifest/NORA-<version>`: a release's, locked.
 - `docs/images/`: the NORA logo, for GitHub's dark and light themes.
 - `nora/`: the build (`build.sh`, which runs `build-zircon.sh` first),
   NORA's packages (`product/default/`), the assets (`fetch-assets.sh`,

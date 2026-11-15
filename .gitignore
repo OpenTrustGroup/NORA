@@ -31,6 +31,7 @@
 /third_party/qemu/
 /third_party/rapidjson/
 /third_party/ree-trusty/
+/third_party/rust-crates/
 /third_party/soc_term/
 /third_party/socat/
 /third_party/vboot_reference/
