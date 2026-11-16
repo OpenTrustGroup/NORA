@@ -63,7 +63,9 @@ repository's branch `NORA-dev` in `.jiri_manifest` (above):
 ```
 
 It builds and runs as NORA does, and its image carries the work's
-packages and tests.
+packages and tests. `nora/build.sh --ci` builds the test image instead,
+as nebula-dev's venus-ci: its guest manager starts no SOS and leaves the
+guests to the tests, which `fx ci-run --suite venus_all` runs.
 
 ## Run on QEMU
 

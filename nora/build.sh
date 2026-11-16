@@ -9,16 +9,27 @@
 # network: bazel and what its workspaces download come from the release
 # assets (out/nora-bazel/).
 #
-#   nora/build.sh
+#   nora/build.sh [--ci]
 #
 # The image's packages are garnet's with NORA's over them
-# (nora/product/default): NORA's package, garnet/packages/nora.
+# (nora/product/default): NORA's package, garnet/packages/nora. With --ci,
+# garnet/packages/nora_ci: the test image, as nebula-dev's venus-ci, whose
+# guest manager takes the CI configuration and starts no SOS, with
+# venus-ci's /features devicetree
+# (build/bootfs/features-venus-hee-qemu-ci.dts); fx ci-run --suite venus_all
+# runs its tests.
 #
 # Then, in a shell that sourced scripts/env.sh:  fx run-venus -z -9 -d
 # (and -x in tmux: the serial consoles open as tmux windows).
 set -eo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
+PACKAGE=garnet/packages/nora; FEATURES_DTS=
+case "${1:-}" in
+  "") ;;
+  --ci) PACKAGE=garnet/packages/nora_ci; FEATURES_DTS=features-venus-hee-qemu-ci.dts ;;
+  *) echo "usage: $0 [--ci]" >&2; exit 1 ;;
+esac
 # A jiri checkout of manifest/NORA (README.md), with garnet and zircon's
 # source among its projects.
 for d in garnet zircon; do
@@ -49,7 +60,7 @@ rm -rf "$P" "$Q"; mkdir -p "$P/garnet" "$Q"
 cp -r garnet/packages "$P/garnet/"
 cp -r nora/product/default/buildroot_packages/. "$P/"
 python3 nora/trim-packages.py "$P" "$ROOT/out/nora/trimmed"
-python2 nora/product-packages.py --root "$P" --package garnet/packages/nora --out "$Q/nora"
+python2 nora/product-packages.py --root "$P" --package "$PACKAGE" --out "$Q/nora"
 echo '{ "labels": [ "//build/bootfs:bootdata-combo-qemu-virt" ] }' > "$Q/bootfs"
 # `fx set-venus venus-hee`, with these package files in place of the
 # project's own: set-venus's `gn gen` loads every package of
@@ -72,6 +83,7 @@ mkdir -p "$d"; rm -rf out/arm64; ln -s "$ROOT/$d" out/arm64
   echo 'bootfs_cmdline_vendor = "//vendor/otg"'
   echo 'otg_verification_venue = true'
   echo 'zircon_nora = true'
+  if [ -n "$FEATURES_DTS" ]; then echo "qemu_features_dts = \"$FEATURES_DTS\""; fi
   if [ -n "${CCACHE_DIR:-}" ] && [ -d "$CCACHE_DIR" ]; then echo 'use_ccache = true'; fi
   echo 'fuchsia_packages = [ "out/nora/packages/nora", "out/nora/packages/bootfs" ]'
 } > "$d/args.gn"

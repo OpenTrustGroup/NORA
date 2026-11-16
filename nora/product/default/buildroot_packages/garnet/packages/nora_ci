@@ -1,0 +1,6 @@
+{
+    "imports": [
+        "garnet/packages/nora",
+        "garnet/packages/otg/config/guest_ci"
+    ]
+}
