@@ -12,22 +12,27 @@
 #   nora/build.sh [--ci]
 #
 # The image's packages are garnet's with NORA's over them
-# (nora/product/default): NORA's package, garnet/packages/nora. With --ci,
-# garnet/packages/nora_ci: the test image, as nebula-dev's venus-ci, whose
-# guest manager takes the CI configuration and starts no SOS, with
-# venus-ci's /features devicetree
-# (build/bootfs/features-venus-hee-qemu-ci.dts); fx ci-run --suite venus_all
-# runs its tests.
+# (nora/product/default): NORA's package, garnet/packages/nora, on zircon's
+# venus-hee, which has no user pager, as Nebula's. With --ci, the test image,
+# as nebula-dev's: zircon's venus-ci, venus-hee with the user pager, and
+# garnet/packages/nora_ci, NORA's package with the OTG packages of garnet's
+# venus-ci, whose guest manager takes the CI configuration and starts no
+# SOS; fx ci-run --suite venus_all runs its tests.
+#
+# venus_all also boots venus-hee, the default image, for its venus-hee
+# tests, from out/venus-hee.config, which a default build writes. Build the
+# default image first, then --ci: the last build is the one .config and
+# out/arm64 name, which the other tests boot.
 #
 # Then, in a shell that sourced scripts/env.sh:  fx run-venus -z -9 -d
 # (and -x in tmux: the serial consoles open as tmux windows).
 set -eo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-PACKAGE=garnet/packages/nora; FEATURES_DTS=
+PACKAGE=garnet/packages/nora; PROJECT=venus-hee
 case "${1:-}" in
   "") ;;
-  --ci) PACKAGE=garnet/packages/nora_ci; FEATURES_DTS=features-venus-hee-qemu-ci.dts ;;
+  --ci) PACKAGE=garnet/packages/nora_ci; PROJECT=venus-ci ;;
   *) echo "usage: $0 [--ci]" >&2; exit 1 ;;
 esac
 # A jiri checkout of manifest/NORA (README.md), with garnet and zircon's
@@ -49,7 +54,7 @@ grep -qx 'secondary_source = "//nora/gn-stubs/"' out/nora/dotfile.gn ||
   { echo "error: build/gn/dotfile.gn names no secondary_source" >&2; exit 1; }
 
 source scripts/env.sh
-bash nora/build-zircon.sh
+bash nora/build-zircon.sh "$PROJECT"
 
 # The QEMU board's package set: garnet's packages with NORA's over them,
 # less trim.txt's, resolved from NORA's package, and for both images their
@@ -62,34 +67,36 @@ cp -r nora/product/default/buildroot_packages/. "$P/"
 python3 nora/trim-packages.py "$P" "$ROOT/out/nora/trimmed"
 python2 nora/product-packages.py --root "$P" --package "$PACKAGE" --out "$Q/nora"
 echo '{ "labels": [ "//build/bootfs:bootdata-combo-qemu-virt" ] }' > "$Q/bootfs"
-# `fx set-venus venus-hee`, with these package files in place of the
+# `fx set-venus $PROJECT`, with these package files in place of the
 # project's own: set-venus's `gn gen` loads every package of
-# garnet/packages/venus-hee and build/packages/bootfs, and with them sources
+# garnet/packages/$PROJECT and build/packages/bootfs, and with them sources
 # NORA does not publish. The same args.gn and .config otherwise (VENUS_TEE:
 # set-venus's --tee; none by default, as NORA has no TEE).
-# otg_verification_venue: NORA-dev's image carries what the OTG CI tests
-# on venus-ci (Fxfs in /boot, the guest test utilities).
 # zircon_nora: Rust code calls this zircon, whose binary interface is not in
 # every detail Nebula's (build/otg/config.gni).
-d=out/venus-hee/arm64
+d=out/$PROJECT/arm64
 mkdir -p "$d"; rm -rf out/arm64; ln -s "$ROOT/$d" out/arm64
 {
   echo 'target_cpu = "arm64"'
-  echo 'zircon_project = "venus-hee"'
+  echo "zircon_project = \"$PROJECT\""
   echo 'bootfs_packages = true'
   echo 'with_syzkaller = 0'
   echo 'nebula_tee_services = false'
   echo 'zircon_nebula_api = true'
   echo 'bootfs_cmdline_vendor = "//vendor/otg"'
-  echo 'otg_verification_venue = true'
   echo 'zircon_nora = true'
-  if [ -n "$FEATURES_DTS" ]; then echo "qemu_features_dts = \"$FEATURES_DTS\""; fi
   if [ -n "${CCACHE_DIR:-}" ] && [ -d "$CCACHE_DIR" ]; then echo 'use_ccache = true'; fi
   echo 'fuchsia_packages = [ "out/nora/packages/nora", "out/nora/packages/bootfs" ]'
 } > "$d/args.gn"
 buildtools/gn gen "$d" --root=. --dotfile="$ROOT/out/nora/dotfile.gn" --check
-(source scripts/devshell/lib/vars.sh && zircon_project=venus-hee variant= &&
- fx-config-write out/arm64 "" linux_6.6 2.10 "${VENUS_TEE:-none}" 0)
+# The checkout's .config names out/arm64, the image last built; a second
+# one, out/<project>.config, names this project's own, as nebula's CI
+# writes with `fx --config out/venus-hee.config set-venus venus-hee`:
+# venus_all boots venus-hee from it while .config is venus-ci's.
+(source scripts/devshell/lib/vars.sh && zircon_project=$PROJECT variant= &&
+ fx-config-write out/arm64 "" linux_6.6 2.10 "${VENUS_TEE:-none}" 0 &&
+ FUCHSIA_CONFIG="$ROOT/out/$PROJECT.config" &&
+ fx-config-write "$d" "" linux_6.6 2.10 "${VENUS_TEE:-none}" 0)
 # The combo images' rules do not list the boot shim as an input: rebuild
 # them each time, so that a changed shim reaches them.
 rm -f "$d"/bootdata-combo-qemu-virt*.bin
@@ -151,3 +158,7 @@ ln -sfn "$BAZEL_REE_OUT/rootfs" out/build-linux-rootfs
 
 fx build-atf
 echo "built; to run:  source scripts/env.sh && fx run-venus -z -9 -d"
+if [ "$PROJECT" = venus-ci ] && [ ! -f out/venus-hee.config ]; then
+  echo "note: no out/venus-hee.config: venus_all's venus-hee tests need the" \
+       "default image; run nora/build.sh, then nora/build.sh --ci again" >&2
+fi

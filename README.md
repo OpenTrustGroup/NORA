@@ -62,10 +62,18 @@ repository's branch `NORA-dev` in `.jiri_manifest` (above):
             remote="https://github.com/OpenTrustGroup/NORA" remotebranch="NORA-dev"/>
 ```
 
-It builds and runs as NORA does, and its image carries the work's
-packages and tests. `nora/build.sh --ci` builds the test image instead,
-as nebula-dev's venus-ci: its guest manager starts no SOS and leaves the
-guests to the tests, which `fx ci-run --suite venus_all` runs.
+It builds and runs as NORA does: its image, as Nebula's venus-hee, leaves
+the work out. `nora/build.sh --ci` builds the test image instead, as
+nebula-dev's venus-ci: zircon's venus-ci project, which has the user
+pager, and the work's packages and tests. Its guest manager starts no SOS
+and leaves the guests to the tests, which `fx ci-run --suite venus_all`
+runs. venus_all boots the default image too, for its venus-hee tests:
+build it first, then the test image.
+
+```sh
+nora/build.sh && nora/build.sh --ci
+source scripts/env.sh && fx ci-run --suite venus_all
+```
 
 ## Run on QEMU
 
