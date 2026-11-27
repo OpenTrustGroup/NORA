@@ -111,11 +111,8 @@ buildtools/gn gen "$d" --root=. --dotfile="$ROOT/out/nora/dotfile.gn" --check
  fx-config-write out/arm64 "" linux_6.6 2.10 "${VENUS_TEE:-none}" 0 &&
  FUCHSIA_CONFIG="$ROOT/out/$PROJECT.config" &&
  fx-config-write "$d" "" linux_6.6 2.10 "${VENUS_TEE:-none}" 0)
-# The combo images' rules do not list the boot shim as an input: rebuild
-# them each time, so that a changed shim reaches them.
-rm -f "$d"/bootdata-combo-qemu-virt*.bin
-fx build
-
+# bazel for the REE, set up before the GN build: on venus-ci the GN build
+# takes REE outputs (below).
 source scripts/devshell/lib/vars.sh
 source buildtools/vars.sh
 fx-config-read
@@ -154,14 +151,33 @@ EOF2
 CLANG_TOOLCHAIN_PREFIX="${BUILDTOOLS_CLANG_DIR}/bin"
 GCC_TOOLCHAIN_PREFIX="${LINARO_AARCH64_TOOLCHAIN_HOME}/bin"
 GCC_TOOLCHAIN_SYSROOT="${LINARO_AARCH64_TOOLCHAIN_HOME}/aarch64-linux-gnu/libc"
-(cd bazel/ree && bazelisk build "${CACHE[@]}" --config=linux_6.6 \
-   //:linux-image-6.6 //:linux-rootfs \
-   --action_env=CLANG_TOOLCHAIN_PREFIX="$CLANG_TOOLCHAIN_PREFIX" \
-   --action_env=CLANG_TOOLCHAIN_SYSROOT="$GCC_TOOLCHAIN_SYSROOT" \
-   --action_env=GCC_TOOLCHAIN_PREFIX="$GCC_TOOLCHAIN_PREFIX" \
-   --action_env=GCC_TOOLCHAIN_SYSROOT="$GCC_TOOLCHAIN_SYSROOT" \
-   --action_env=CCACHE_DIR="$CCACHE_DIR" \
-   --action_env=TEE_SPD="$TEE_SPD")
+# bazel_ree TARGET...: build the REE's TARGETs with these settings
+bazel_ree() {
+  (cd bazel/ree && bazelisk build "${CACHE[@]}" --config=linux_6.6 "$@" \
+     --action_env=CLANG_TOOLCHAIN_PREFIX="$CLANG_TOOLCHAIN_PREFIX" \
+     --action_env=CLANG_TOOLCHAIN_SYSROOT="$GCC_TOOLCHAIN_SYSROOT" \
+     --action_env=GCC_TOOLCHAIN_PREFIX="$GCC_TOOLCHAIN_PREFIX" \
+     --action_env=GCC_TOOLCHAIN_SYSROOT="$GCC_TOOLCHAIN_SYSROOT" \
+     --action_env=CCACHE_DIR="$CCACHE_DIR" \
+     --action_env=TEE_SPD="$TEE_SPD")
+}
+
+# OTG: venus-ci's guest test disk carries the REE kernel for crosvm's user
+# VM and the busybox of its initramfs, which the GN build copies in.
+# Neither needs anything from the GN build (the REE root file system
+# does), so build them first, as fx full-build does on nebula-dev's
+# venus-ci.
+if [ "$PROJECT" = venus-ci ]; then
+  bazel_ree //:linux-image-6.6 //:generate-cpio-rootfs
+  ln -sfn "$BAZEL_REE_OUT/linux" out/build-linux
+fi
+
+# The combo images' rules do not list the boot shim as an input: rebuild
+# them each time, so that a changed shim reaches them.
+rm -f "$d"/bootdata-combo-qemu-virt*.bin
+fx build
+
+bazel_ree //:linux-image-6.6 //:linux-rootfs
 mkdir -p out/arm64/linux
 ln -sf "$BAZEL_REE_OUT/linux/arch/arm64/boot/Image" out/arm64/linux/Image
 ln -sfn "$BAZEL_REE_OUT/linux" out/build-linux
