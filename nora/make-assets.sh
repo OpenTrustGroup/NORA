@@ -9,17 +9,20 @@
 #
 #   nora/make-assets.sh OUT_DIR [--linaro FILE] [--fidl-modern DIR]
 #
-# OUT_DIR gets the tarballs and ASSETS.sha256 for them; publish them as a
-# release of the NORA repository and copy ASSETS.sha256 over
-# nora/ASSETS.sha256 (setting ASSETS_RELEASE). Each tarball unpacks at the
-# checkout's root, which nora/fetch-assets.sh does:
+# The checkout's line (nora/line.sh) chooses what is made: NORA's assets,
+# or NORA-dev's, whose buildtools nora/buildtools-dev.ensure pins and which
+# add the modern toolchains. OUT_DIR gets the tarballs and their list,
+# ASSETS.sha256 or ASSETS-dev.sha256; publish them as a release of the NORA
+# repository and copy the list over nora/'s (setting ASSETS_RELEASE). Each
+# tarball unpacks at the checkout's root, which nora/fetch-assets.sh does:
 #
 #   nora-zircon-toolchains-linux-x64.tar.xz
 #       zircon/prebuilt/: the toolchains zircon/prebuilt/zircon.versions
 #       pins, from Fuchsia's storage (zircon/scripts/download-prebuilt).
 #   nora-buildtools-linux-x64.tar.xz
 #       buildtools/linux-x64/: clang, gn, ninja, go, godepfile and the host
-#       sysroot nora/buildtools.ensure pins, from CIPD.
+#       sysroot nora/buildtools.ensure pins (NORA-dev:
+#       nora/buildtools-dev.ensure), from CIPD.
 #   nora-gcc-linaro-7.5.0-2019.12.tar.xz
 #       prebuilts/gcc-linaro-7.5.0-2019.12/: Linaro's GCC 7.5-2019.12 for
 #       aarch64 Linux, which builds linux. Linaro no longer serves its old
@@ -51,6 +54,8 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+source "$ROOT/nora/line.sh"
+ENSURE="$ROOT/nora/buildtools$NORA_LINE_SUFFIX.ensure"
 LINARO_NAME=gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu.tar.xz
 LINARO_SHA256=3b6465fb91564b54bbdf9578b4cc3aa198dd363f7a43820eab06ea2932c8e0bf
 LINARO_URL="https://huggingface.co/csukuangfj/sherpa-ncnn-toolchains/resolve/main/$LINARO_NAME"
@@ -102,34 +107,37 @@ pack nora-zircon-toolchains-linux-x64.tar.xz "$W/z" \
 # buildtools from CIPD, with the client buildtools/cipd fetches.
 echo "== buildtools"
 mkdir -p "$W/b/buildtools"
-"$ROOT/buildtools/cipd" ensure -ensure-file "$ROOT/nora/buildtools.ensure" \
+"$ROOT/buildtools/cipd" ensure -ensure-file "$ENSURE" \
   -root "$W/b/buildtools/linux-x64" -log-level warning
 # The Fuchsia build puts clang.stamp's first line into every compile line,
 # so that a new clang rebuilds everything: the clang pin.
-sed -n 's|^fuchsia/clang/${platform} git_revision:||p' "$ROOT/nora/buildtools.ensure" \
+sed -n 's|^fuchsia/clang/${platform} git_revision:||p' "$ENSURE" \
   > "$W/b/buildtools/linux-x64/clang.stamp"
 [ -s "$W/b/buildtools/linux-x64/clang.stamp" ]
 pack nora-buildtools-linux-x64.tar.xz "$W/b" buildtools/linux-x64
 
 # The modern toolchains from CIPD, in a root of their own (cipd owns its
 # root and deletes what its ensure file does not name), and the F6 FIDL
-# tools; linux-x64/ links to them as buildtools/update.sh does.
-echo "== modern toolchains"
-M="$W/m/buildtools"
-mkdir -p "$M/linux-x64" "$M/fidl-modern"
-"$ROOT/buildtools/cipd" ensure -ensure-file "$ROOT/buildtools/modern.ensure" \
-  -root "$M/.modern" -log-level warning
-rm -rf "$M/.modern/.cipd"
-for t in fidlc fidlgen_hlcpp fidlgen_rust; do
-  [ -x "$FIDL_MODERN/$t" ] || { echo "error: no $FIDL_MODERN/$t (--fidl-modern)" >&2; exit 1; }
-  cp "$FIDL_MODERN/$t" "$M/fidl-modern/"
-done
-for t in rust-modern clang-modern go-modern; do
-  ln -s "../.modern/$t" "$M/linux-x64/$t"
-done
-ln -s ../fidl-modern "$M/linux-x64/fidl-modern"
-pack nora-modern-linux-x64.tar.xz "$W/m" buildtools/.modern buildtools/fidl-modern \
-  buildtools/linux-x64
+# tools; linux-x64/ links to them as buildtools/update.sh does. NORA-dev's
+# only.
+if [ "$NORA_LINE" = NORA-dev ]; then
+  echo "== modern toolchains"
+  M="$W/m/buildtools"
+  mkdir -p "$M/linux-x64" "$M/fidl-modern"
+  "$ROOT/buildtools/cipd" ensure -ensure-file "$ROOT/buildtools/modern.ensure" \
+    -root "$M/.modern" -log-level warning
+  rm -rf "$M/.modern/.cipd"
+  for t in fidlc fidlgen_hlcpp fidlgen_rust; do
+    [ -x "$FIDL_MODERN/$t" ] || { echo "error: no $FIDL_MODERN/$t (--fidl-modern)" >&2; exit 1; }
+    cp "$FIDL_MODERN/$t" "$M/fidl-modern/"
+  done
+  for t in rust-modern clang-modern go-modern; do
+    ln -s "../.modern/$t" "$M/linux-x64/$t"
+  done
+  ln -s ../fidl-modern "$M/linux-x64/fidl-modern"
+  pack nora-modern-linux-x64.tar.xz "$W/m" buildtools/.modern buildtools/fidl-modern \
+    buildtools/linux-x64
+fi
 
 # Linaro's GCC, renamed to the directory the build expects.
 echo "== gcc-linaro"
@@ -200,6 +208,7 @@ for s in $QEMU_SUBPROJECTS; do
 done
 pack nora-qemu-subprojects.tar.xz "$W/q" third_party/qemu/subprojects
 
-(cd "$OUT" && sha256sum nora-*.tar.xz) > "$OUT/ASSETS.sha256"
-echo "assets in $OUT:"
-cat "$OUT/ASSETS.sha256"
+LIST="$OUT/ASSETS$NORA_LINE_SUFFIX.sha256"
+(cd "$OUT" && sha256sum nora-*.tar.xz) > "$LIST"
+echo "$NORA_LINE assets in $OUT:"
+cat "$LIST"

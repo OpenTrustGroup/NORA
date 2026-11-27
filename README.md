@@ -52,14 +52,15 @@ v2.1.0), import that manifest at the release's tag instead:
 
 ### NORA-dev
 
-The branch `NORA-dev` is NORA with the Open Trust Group's work in
-progress: the forks it changes follow their branch `NORA-dev`, every other
-project is NORA's. To check it out, import `manifest/NORA-dev` from this
-repository's branch `NORA-dev` in `.jiri_manifest` (above):
+NORA-dev is NORA with the Open Trust Group's work in progress: the forks
+it changes follow their branch `NORA-dev`, every other project is NORA's.
+This repository has one branch, `main`, for both: to check NORA-dev out,
+import `manifest/NORA-dev` in `.jiri_manifest` (above) in place of
+`manifest/NORA`:
 
 ```xml
     <import name="NORA" manifest="manifest/NORA-dev" root=""
-            remote="https://github.com/OpenTrustGroup/NORA" remotebranch="NORA-dev"/>
+            remote="https://github.com/OpenTrustGroup/NORA" remotebranch="main"/>
 ```
 
 It builds and runs as NORA does: its image, as Nebula's venus-hee, leaves
@@ -97,8 +98,8 @@ consoles open as tmux windows rather than terminal windows.
 - `docs/images/`: the NORA logo, for GitHub's dark and light themes.
 - `nora/`: the build (`build.sh`, which runs `build-zircon.sh` first),
   NORA's packages (`product/default/`), the assets (`fetch-assets.sh`,
-  `ASSETS.sha256`, and `make-assets.sh`, which makes them from where their
-  makers publish them), what the GN build reads that NORA does not carry
-  (`gn-stubs/`), stand-ins for Trusty's user library, as NORA has no
-  TEE (`trusty/`), and what writes a release's locked manifest
-  (`lock-manifest.py`).
+  `ASSETS.sha256`, NORA-dev's `ASSETS-dev.sha256`, and `make-assets.sh`,
+  which makes them from where their makers publish them), what the GN
+  build reads that NORA does not carry (`gn-stubs/`), stand-ins for
+  Trusty's user library, as NORA has no TEE (`trusty/`), and what writes
+  a release's locked manifest (`lock-manifest.py`).

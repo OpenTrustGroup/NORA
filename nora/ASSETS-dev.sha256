@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: BSD-3-Clause
+
+# ASSETS_RELEASE=assets-dev-1
+# Made by nora/make-assets.sh; each file's sources are listed there.
+# nora-bazel.tar.xz: assets-1
+# nora-gcc-linaro-7.5.0-2019.12.tar.xz: assets-1
+# nora-qemu-subprojects.tar.xz: assets-1
+# nora-zircon-toolchains-linux-x64.tar.xz: assets-1
+35bf099b9ae9f53ba11eca54fc46f106cd08faa0329c7f40fa6d564f5ebb8fa9  nora-bazel.tar.xz
+51165a2c5a91fdb2c45ded0c693f7c53ef905b2e8e618348f0f9f775bd3c4a2e  nora-buildtools-linux-x64.tar.xz
+b6e3418470f6e57505c6a85ab5d7cd7dc4774a8763cb21523e9b7d03b8ae2efb  nora-gcc-linaro-7.5.0-2019.12.tar.xz
+93b149aaa7f33a818503c93db5f93cf8b66190ecbaa433a1e5c57ff3587c1420  nora-modern-linux-x64.tar.xz
+4e8ab6c17bc12debb4377d54672e2a46f622e759efaa208f07c8acf10bb97b26  nora-qemu-subprojects.tar.xz
+214a5a486f666179a742021c4564dd4b85ed509ec961ac62dfd617b54ec3a8a1  nora-zircon-toolchains-linux-x64.tar.xz

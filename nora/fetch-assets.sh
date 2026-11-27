@@ -5,19 +5,22 @@
 #
 # Fetch and unpack the binary parts that are not kept in git (toolchains,
 # bazel and its downloads, QEMU's subprojects), checked against
-# nora/ASSETS.sha256. They are NORA's release assets, which
-# nora/make-assets.sh makes from where their makers publish them.
+# nora/ASSETS.sha256, or for a NORA-dev checkout (one whose .jiri_manifest
+# imports manifest/NORA-dev) nora/ASSETS-dev.sha256. They are NORA's
+# release assets, which nora/make-assets.sh makes from where their makers
+# publish them.
 #
 #   nora/fetch-assets.sh [--from DIR_OR_URL]
 #
 # By default they come from the GitHub releases of the repository this is
 # checked out from: <origin>/releases/download/<release>/<file>, the release
-# named in ASSETS.sha256 (ASSETS_RELEASE), or for a file an earlier release
+# named in the list (ASSETS_RELEASE), or for a file an earlier release
 # published and this one did not change, that release's ("# <file>:
 # <release>"). --from takes a local directory or a base URL with every file.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-LIST="$ROOT/nora/ASSETS.sha256"
+source "$ROOT/nora/line.sh"
+LIST="$ROOT/nora/ASSETS$NORA_LINE_SUFFIX.sha256"
 RELEASE="$(sed -n 's/^# ASSETS_RELEASE=//p' "$LIST")"
 FROM=""; BASE=""
 [ "${1:-}" = --from ] && FROM="$2"
@@ -38,7 +41,7 @@ if [ -z "$FROM" ]; then
 fi
 echo "assets from $FROM"
 DL="$ROOT/.assets"; mkdir -p "$DL"
-grep -v '^#' "$LIST" | while read -r sum name; do
+grep -Ev '^(#|$)' "$LIST" | while read -r sum name; do
   f="$DL/$name"
   if [ ! -f "$f" ] || ! echo "$sum  $f" | sha256sum -c --status; then
     # (a file of an earlier release: that release's)

@@ -8,9 +8,7 @@
   <projects>
     <project name="NORA"
              path="."
-             remote="https://github.com/OpenTrustGroup/NORA"
-             remotebranch="NORA-dev"
-             revision="remotes/origin/NORA-dev"/>
+             remote="https://github.com/OpenTrustGroup/NORA"/>
     <project name="build"
              path="build"
              remote="https://github.com/OpenTrustGroup/build"

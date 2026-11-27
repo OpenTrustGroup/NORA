@@ -59,6 +59,12 @@ edit('WORKSPACE', [
      'grpc_extra_deps_offline()\n'),
 ])
 ROOTFS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'linux-rootfs.genrule')).read()
+# The guest test files (NORA-dev's: its build fork's scripts.BUILD names
+# them) go in only where the tree's build has them; NORA's has none.
+_scripts = os.path.join(root, 'bazel', 'ree', 'scripts.BUILD')
+if not (os.path.exists(_scripts) and 'guest_test_inittab' in open(_scripts).read()):
+    ROOTFS = ''.join(l for l in ROOTFS.splitlines(True)
+                     if 'guest_test' not in l and l.strip() != 'dir /test_utils 755 0 0')
 edit('BUILD.bazel', [
     ('gen_init_cpio from linux 4.9', r'"@linux_4\.9//:gen_init_cpio\.c"', '"@linux_6.6//:gen_init_cpio.c"'),
     ('the old kernel images', r'^build_linux_image\("(4\.9|4\.19|5\.4)"\)\n', ''),
