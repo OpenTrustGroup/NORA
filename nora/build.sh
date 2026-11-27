@@ -17,7 +17,10 @@
 # as nebula-dev's: zircon's venus-ci, venus-hee with the user pager, and
 # garnet/packages/nora_ci, NORA's package with the OTG packages of garnet's
 # venus-ci, whose guest manager takes the CI configuration and starts no
-# SOS; fx ci-run --suite venus_all runs its tests.
+# SOS; fx ci-run --suite venus_all runs its tests. --ci also builds the
+# release boot images (bootdata-combo-qemu-virt-rel), which the MT8668
+# board's CI image is packed from with the debug ones
+# (build/nebula/make-gz-ci.sh).
 #
 # venus_all also boots venus-hee, the default image, for its venus-hee
 # tests, from out/venus-hee.config, which a default build writes. Build the
@@ -30,9 +33,11 @@ set -eo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 PACKAGE=garnet/packages/nora; PROJECT=venus-hee
+BOOTFS='"//build/bootfs:bootdata-combo-qemu-virt"'
 case "${1:-}" in
   "") ;;
-  --ci) PACKAGE=garnet/packages/nora_ci; PROJECT=venus-ci ;;
+  --ci) PACKAGE=garnet/packages/nora_ci; PROJECT=venus-ci
+        BOOTFS="$BOOTFS, \"//build/bootfs:bootdata-combo-qemu-virt-rel\"" ;;
   *) echo "usage: $0 [--ci]" >&2; exit 1 ;;
 esac
 # A jiri checkout of manifest/NORA (README.md), with garnet and zircon's
@@ -58,15 +63,16 @@ bash nora/build-zircon.sh "$PROJECT"
 
 # The QEMU board's package set: garnet's packages with NORA's over them,
 # less trim.txt's, resolved from NORA's package, and for both images their
-# boot images (bootdata-combo-qemu-virt), nothing else of //build/bootfs. An
-# import or a package GN cannot find stops the build here, naming it.
+# boot images (bootdata-combo-qemu-virt, and -rel for --ci), nothing else of
+# //build/bootfs. An import or a package GN cannot find stops the build
+# here, naming it.
 P="$ROOT/out/nora/pkgroot"; Q="$ROOT/out/nora/packages"
 rm -rf "$P" "$Q"; mkdir -p "$P/garnet" "$Q"
 cp -r garnet/packages "$P/garnet/"
 cp -r nora/product/default/buildroot_packages/. "$P/"
 python3 nora/trim-packages.py "$P" "$ROOT/out/nora/trimmed"
 python2 nora/product-packages.py --root "$P" --package "$PACKAGE" --out "$Q/nora"
-echo '{ "labels": [ "//build/bootfs:bootdata-combo-qemu-virt" ] }' > "$Q/bootfs"
+echo "{ \"labels\": [ $BOOTFS ] }" > "$Q/bootfs"
 # `fx set-venus $PROJECT`, with these package files in place of the
 # project's own: set-venus's `gn gen` loads every package of
 # garnet/packages/$PROJECT and build/packages/bootfs, and with them sources
