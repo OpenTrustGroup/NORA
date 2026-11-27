@@ -12,6 +12,7 @@
 /third_party/benchmark/
 /third_party/boringssl/
 /third_party/busybox/
+/third_party/crosvm/
 /third_party/dropbear/
 /third_party/fdt/
 /third_party/gflags/

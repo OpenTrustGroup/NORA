@@ -70,6 +70,11 @@
              path="third_party/busybox"
              remote="https://github.com/mirror/busybox"
              revision="509f987e1677e7438d07dae8998565f9a7170333"/>
+    <project name="crosvm"
+             path="third_party/crosvm"
+             remote="https://github.com/OpenTrustGroup/crosvm"
+             remotebranch="NORA-dev"
+             revision="remotes/origin/NORA-dev"/>
     <project name="dropbear"
              path="third_party/dropbear"
              remote="https://github.com/OpenTrustGroup/dropbear"
