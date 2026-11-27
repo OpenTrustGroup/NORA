@@ -3,10 +3,11 @@
 // found in the LICENSE file.
 
 // The types and constants of the Trusty IPC interface: handles, messages,
-// events and the port and connect flags. NORA has no TEE, so no port or
-// channel can ever be opened; the IPC calls in trusty_syscalls.h answer
-// ERR_NOT_SUPPORTED and the zx::tipc_chan and zx::tipc_port wrappers answer
-// ZX_ERR_NOT_SUPPORTED.
+// events and the port and connect flags. NORA has no TEE, so no port can
+// be created and the only channel that opens is a connection to Nebula's
+// license port, which libc-trusty answers itself (trusty.c); the IPC calls in
+// trusty_syscalls.h answer ERR_NOT_SUPPORTED for anything else and the
+// zx::tipc_chan and zx::tipc_port wrappers answer ZX_ERR_NOT_SUPPORTED.
 
 #pragma once
 

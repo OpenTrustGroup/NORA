@@ -7,7 +7,9 @@
 // no TEE: every call here is a stand-in in libc-trusty. The _trusty_ calls
 // return ERR_NOT_SUPPORTED, or INVALID_IPC_HANDLE where they return a handle;
 // the zx_trusty_ calls return ZX_ERR_NOT_SUPPORTED. None of them writes to
-// its output arguments.
+// its output arguments, except _trusty_ioctl(), which reports the board, and
+// the IPC calls on a connection to Nebula's license port, which libc-trusty
+// answers itself (trusty.c).
 
 #pragma once
 
