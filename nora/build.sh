@@ -17,7 +17,9 @@
 # as nebula-dev's: zircon's venus-ci, venus-hee with the user pager, and
 # garnet/packages/nora_ci, NORA's package with the OTG packages of garnet's
 # venus-ci, whose guest manager takes the CI configuration and starts no
-# SOS; fx ci-run --suite venus_all runs its tests. --ci also builds the
+# SOS, and with the MT8668 board's drivers (nora_mt8668), as venus-ci has
+# them beside QEMU's, so that the image runs on the board too; fx ci-run
+# --suite venus_all runs its tests. --ci also builds the
 # release boot images (bootdata-combo-qemu-virt-rel), which the MT8668
 # board's CI image is packed from with the debug ones
 # (build/nebula/make-gz-ci.sh).
