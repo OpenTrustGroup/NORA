@@ -9,7 +9,7 @@
 # network: bazel and what its workspaces download come from the release
 # assets (out/nora-bazel/).
 #
-#   nora/build.sh [--ci]
+#   nora/build.sh [--ci | --ci-mt8668]
 #
 # The image's packages are garnet's with NORA's over them
 # (nora/product/default): NORA's package, garnet/packages/nora, on zircon's
@@ -17,12 +17,16 @@
 # as nebula-dev's: zircon's venus-ci, venus-hee with the user pager, and
 # garnet/packages/nora_ci, NORA's package with the OTG packages of garnet's
 # venus-ci, whose guest manager takes the CI configuration and starts no
-# SOS, and with the MT8668 board's drivers (nora_mt8668), as venus-ci has
-# them beside QEMU's, so that the image runs on the board too; fx ci-run
-# --suite venus_all runs its tests. --ci also builds the
+# SOS; fx ci-run --suite venus_all runs its tests. --ci also builds the
 # release boot images (bootdata-combo-qemu-virt-rel), which the MT8668
 # board's CI image is packed from with the debug ones
 # (build/nebula/make-gz-ci.sh).
+#
+# --ci-mt8668 is --ci with the MT8668 board's drivers too
+# (garnet/packages/nora_ci_mt8668: nora_ci and nora_mt8668), as venus-ci
+# has them beside QEMU's: the test image for the board, where without the
+# watchdog's driver the SoC resets. The board driver needs a zircon with
+# lib/devicetree, which NORA's does not have.
 #
 # venus_all also boots venus-hee, the default image, for its venus-hee
 # tests, from out/venus-hee.config, which a default build writes. Build the
@@ -38,9 +42,11 @@ PACKAGE=garnet/packages/nora; PROJECT=venus-hee
 BOOTFS='"//build/bootfs:bootdata-combo-qemu-virt"'
 case "${1:-}" in
   "") ;;
-  --ci) PACKAGE=garnet/packages/nora_ci; PROJECT=venus-ci
-        BOOTFS="$BOOTFS, \"//build/bootfs:bootdata-combo-qemu-virt-rel\"" ;;
-  *) echo "usage: $0 [--ci]" >&2; exit 1 ;;
+  --ci|--ci-mt8668)
+    PACKAGE=garnet/packages/nora_ci; PROJECT=venus-ci
+    [ "$1" = --ci ] || PACKAGE=garnet/packages/nora_ci_mt8668
+    BOOTFS="$BOOTFS, \"//build/bootfs:bootdata-combo-qemu-virt-rel\"" ;;
+  *) echo "usage: $0 [--ci | --ci-mt8668]" >&2; exit 1 ;;
 esac
 # A jiri checkout of manifest/NORA (README.md), with garnet and zircon's
 # source among its projects.

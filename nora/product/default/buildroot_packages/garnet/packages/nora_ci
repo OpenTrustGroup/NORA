@@ -1,7 +1,6 @@
 {
     "imports": [
         "garnet/packages/nora",
-        "garnet/packages/nora_mt8668",
         "garnet/packages/otg/prod/guest_runner",
         "garnet/packages/otg/experimental/linux_guest",
         "garnet/packages/otg/experimental/zircon_guest",
