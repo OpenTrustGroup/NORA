@@ -42,10 +42,10 @@ PACKAGE=garnet/packages/nora; PROJECT=venus-hee
 BOOTFS='"//build/bootfs:bootdata-combo-qemu-virt"'
 case "${1:-}" in
   "") ;;
-  --ci|--ci-mt8668)
-    PACKAGE=garnet/packages/nora_ci; PROJECT=venus-ci
-    [ "$1" = --ci ] || PACKAGE=garnet/packages/nora_ci_mt8668
-    BOOTFS="$BOOTFS, \"//build/bootfs:bootdata-combo-qemu-virt-rel\"" ;;
+  --ci) PACKAGE=garnet/packages/nora_ci; PROJECT=venus-ci
+        BOOTFS="$BOOTFS, \"//build/bootfs:bootdata-combo-qemu-virt-rel\"" ;;
+  --ci-mt8668) PACKAGE=garnet/packages/nora_ci_mt8668; PROJECT=venus-ci
+        BOOTFS="$BOOTFS, \"//build/bootfs:bootdata-combo-qemu-virt-rel\"" ;;
   *) echo "usage: $0 [--ci | --ci-mt8668]" >&2; exit 1 ;;
 esac
 # A jiri checkout of manifest/NORA (README.md), with garnet and zircon's
