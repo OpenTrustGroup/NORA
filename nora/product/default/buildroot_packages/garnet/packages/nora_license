@@ -1,0 +1,11 @@
+{
+    "packages": {
+        "nora_license_srv": "//nora/license:nora_license_srv"
+    },
+    "resources": [
+        {
+            "bootfs_path": "data/sysmgr/nora_license.config",
+            "file": "nora/license/sysmgr.config"
+        }
+    ]
+}

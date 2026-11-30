@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: BSD-3-Clause
+
+# Copyright 2026 Open Trust Group. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+import("//build/package.gni")
+
+# Nebula's license port for a NORA image on a Trusty that has IPC (see
+# license_srv.c). On NORA's own zircon, libc-trusty's stand-in answers the
+# port instead, from the same license_answer.c.
+executable("bin") {
+  output_name = "nora_license_srv"
+  sources = [
+    "license_answer.c",
+    "license_srv.c",
+  ]
+  include_dirs = [ "//third_party/hee-trusty" ]
+  deps = [
+    "//third_party/hee-trusty/nbl_fwk",
+    "//zircon/trusty/lib/lib/libc-trusty",
+  ]
+}
+
+package("nora_license_srv") {
+  system_image = true
+  deps = [ ":bin" ]
+  binaries = [
+    {
+      name = "nora_license_srv"
+    },
+  ]
+}

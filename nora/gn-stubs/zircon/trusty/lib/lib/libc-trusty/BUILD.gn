@@ -25,11 +25,17 @@ config("libc-trusty_config") {
 }
 
 source_set("libc-trusty") {
-  sources = [ "//nora/trusty/lib/lib/libc-trusty/trusty.c" ]
+  sources = [
+    "//nora/license/license_answer.c",
+    "//nora/trusty/lib/lib/libc-trusty/trusty.c",
+  ]
   defines = [ "NORA_BOARD_PRODUCT_ID=$nora_board_product_id" ]
 
   # The license service's header (nbl_license_srv/command.h), for the port
-  # trusty.c answers.
-  include_dirs = [ "//third_party/hee-trusty" ]
+  # trusty.c answers, and the answer it shares with nora_license_srv.
+  include_dirs = [
+    "//nora/license",
+    "//third_party/hee-trusty",
+  ]
   public_configs = [ ":libc-trusty_config" ]
 }
