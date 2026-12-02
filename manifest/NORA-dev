@@ -35,8 +35,8 @@
     <project name="gen_rootfs"
              path="gen_rootfs"
              remote="https://github.com/OpenTrustGroup/gen_rootfs"
-             remotebranch="NORA"
-             revision="remotes/origin/NORA"/>
+             remotebranch="NORA-dev"
+             revision="remotes/origin/NORA-dev"/>
     <project name="linux"
              path="linux-6.6"
              remote="https://github.com/OpenTrustGroup/linux"
