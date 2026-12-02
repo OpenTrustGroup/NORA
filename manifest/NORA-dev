@@ -132,6 +132,11 @@
              remote="https://github.com/OpenTrustGroup/iperf-vsock"
              remotebranch="NORA"
              revision="remotes/origin/NORA"/>
+    <project name="libcap"
+             path="third_party/libcap"
+             remote="https://github.com/OpenTrustGroup/libcap"
+             remotebranch="NORA-dev"
+             revision="remotes/origin/NORA-dev"/>
     <project name="littlefs"
              path="third_party/littlefs"
              remote="https://github.com/OpenTrustGroup/littlefs"
