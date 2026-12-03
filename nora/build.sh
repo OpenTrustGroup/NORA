@@ -149,8 +149,12 @@ EOF2
 # REE: linux 6.6 and the root file system (what `fx bazel-ree` builds for
 # QEMU, with its toolchain settings)
 CLANG_TOOLCHAIN_PREFIX="${BUILDTOOLS_CLANG_DIR}/bin"
+# The aarch64 Linux GCC's triple, which its tools and sysroot are named
+# by: aarch64-linux-gnu for NORA's Linaro GCC, aarch64-none-linux-gnu for
+# NORA-dev's Arm GNU Toolchain (nora/make-assets.sh).
+GCC_TOOLCHAIN_TRIPLE="$("${LINARO_AARCH64_CROSS_COMPILE}gcc" -dumpmachine)"
 GCC_TOOLCHAIN_PREFIX="${LINARO_AARCH64_TOOLCHAIN_HOME}/bin"
-GCC_TOOLCHAIN_SYSROOT="${LINARO_AARCH64_TOOLCHAIN_HOME}/aarch64-linux-gnu/libc"
+GCC_TOOLCHAIN_SYSROOT="${LINARO_AARCH64_TOOLCHAIN_HOME}/${GCC_TOOLCHAIN_TRIPLE}/libc"
 # bazel_ree TARGET...: build the REE's TARGETs with these settings
 bazel_ree() {
   (cd bazel/ree && bazelisk build "${CACHE[@]}" --config=linux_6.6 "$@" \
@@ -158,6 +162,7 @@ bazel_ree() {
      --action_env=CLANG_TOOLCHAIN_SYSROOT="$GCC_TOOLCHAIN_SYSROOT" \
      --action_env=GCC_TOOLCHAIN_PREFIX="$GCC_TOOLCHAIN_PREFIX" \
      --action_env=GCC_TOOLCHAIN_SYSROOT="$GCC_TOOLCHAIN_SYSROOT" \
+     --action_env=GCC_TOOLCHAIN_TRIPLE="$GCC_TOOLCHAIN_TRIPLE" \
      --action_env=CCACHE_DIR="$CCACHE_DIR" \
      --action_env=TEE_SPD="$TEE_SPD")
 }

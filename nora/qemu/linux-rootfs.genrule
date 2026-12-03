@@ -33,7 +33,7 @@ file /bin/nblruncmd $$(realpath $(location @ree//nblruncmd:nblruncmd)) 755 0 0
 file /bin/gzfs_d $$(realpath $(location @ree//gzfs_fuse:gzfs_d)) 755 0 0
 dir /data 755 0 0
 file /data/nblruncmd $$(realpath $(location @ree//nblruncmd:nblruncmd)) 755 0 0
-file /lib/libstdc++.so.6.0.24 $$(realpath $(location @gcc//:libstdc++.so)) 755 0 0
+file /lib/$$(basename $$(realpath $(location @gcc//:libstdc++.so))) $$(realpath $(location @gcc//:libstdc++.so)) 755 0 0
 file /bin/dropbear $$(realpath $${SSH_OUT})/sbin/dropbear 755 0 0
 file /bin/scp $$(realpath $${SSH_OUT})/bin/scp 755 0 0
 file /bin/socat $$(realpath $${SOCAT_OUT})/socat 755 0 0
