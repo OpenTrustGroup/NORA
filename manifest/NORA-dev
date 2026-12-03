@@ -45,8 +45,8 @@
     <project name="rules_nbl"
              path="nora/qemu/rules_nbl"
              remote="https://github.com/OpenTrustGroup/rules_nbl"
-             remotebranch="NORA"
-             revision="remotes/origin/NORA"/>
+             remotebranch="NORA-dev"
+             revision="remotes/origin/NORA-dev"/>
     <project name="scripts"
              path="scripts"
              remote="https://github.com/OpenTrustGroup/scripts"

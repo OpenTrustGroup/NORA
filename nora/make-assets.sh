@@ -7,11 +7,13 @@
 # kept in git, from where their makers publish them. Nothing comes from
 # another product's release. Run in a NORA checkout after `jiri update`:
 #
-#   nora/make-assets.sh OUT_DIR [--linaro FILE] [--fidl-modern DIR]
+#   nora/make-assets.sh OUT_DIR [--linaro FILE] [--arm-gnu FILE]
+#                       [--fidl-modern DIR]
 #
 # The checkout's line (nora/line.sh) chooses what is made: NORA's assets,
 # or NORA-dev's, whose buildtools nora/buildtools-dev.ensure pins and which
-# add the modern toolchains. OUT_DIR gets the tarballs and their list,
+# add the modern toolchains and build aarch64 Linux with Arm's GNU
+# toolchain instead of Linaro's. OUT_DIR gets the tarballs and their list,
 # ASSETS.sha256 or ASSETS-dev.sha256; publish them as a release of the NORA
 # repository and copy the list over nora/'s (setting ASSETS_RELEASE). Each
 # tarball unpacks at the checkout's root, which nora/fetch-assets.sh does:
@@ -23,11 +25,18 @@
 #       buildtools/linux-x64/: clang, gn, ninja, go, godepfile and the host
 #       sysroot nora/buildtools.ensure pins (NORA-dev:
 #       nora/buildtools-dev.ensure), from CIPD.
-#   nora-gcc-linaro-7.5.0-2019.12.tar.xz
+#   nora-gcc-linaro-7.5.0-2019.12.tar.xz (NORA)
 #       prebuilts/gcc-linaro-7.5.0-2019.12/: Linaro's GCC 7.5-2019.12 for
 #       aarch64 Linux, which builds linux. Linaro no longer serves its old
 #       releases; the file is checked against its SHA-256 (LINARO_SHA256),
 #       from --linaro, or else from a mirror (LINARO_URL).
+#   nora-arm-gnu-toolchain-12.2.rel1.tar.xz (NORA-dev)
+#       prebuilts/arm-gnu-toolchain-12.2.rel1/: the Arm GNU Toolchain
+#       12.2.rel1 for aarch64 Linux (GCC 12.2, glibc 2.36), which builds
+#       linux, its root file system, the guest's binaries and TF-A
+#       (.prebuilts_config: ARM_GNU_AARCH64_TOOLCHAIN_HOME). From Arm's
+#       downloads (ARM_GNU_URL) or --arm-gnu, checked against the SHA-256
+#       Arm publishes (ARM_GNU_SHA256).
 #   nora-bazel.tar.xz
 #       out/nora-bazel/: bazel 4.0.0 from bazel's releases, and the
 #       repository cache of what the REE and host workspaces download, each
@@ -59,17 +68,22 @@ ENSURE="$ROOT/nora/buildtools$NORA_LINE_SUFFIX.ensure"
 LINARO_NAME=gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu.tar.xz
 LINARO_SHA256=3b6465fb91564b54bbdf9578b4cc3aa198dd363f7a43820eab06ea2932c8e0bf
 LINARO_URL="https://huggingface.co/csukuangfj/sherpa-ncnn-toolchains/resolve/main/$LINARO_NAME"
+ARM_GNU_NAME=arm-gnu-toolchain-12.2.rel1-x86_64-aarch64-none-linux-gnu.tar.xz
+ARM_GNU_SHA256=6e8112dce0d4334d93bd3193815f16abe6a2dd5e7872697987a0b12308f876a4
+ARM_GNU_URL="https://developer.arm.com/-/media/Files/downloads/gnu/12.2.rel1/binrel/$ARM_GNU_NAME"
 BAZEL_VERSION=4.0.0
 BAZEL_SHA256=7bee349a626281fc8b8d04a7a0b0358492712377400ab12533aeb39c2eb2b901
 QEMU_SUBPROJECTS="berkeley-softfloat-3 berkeley-testfloat-3 dtc keycodemapdb"
 
-[ $# -ge 1 ] || { echo "usage: $0 OUT_DIR [--linaro FILE] [--fidl-modern DIR]" >&2; exit 1; }
+[ $# -ge 1 ] || { echo "usage: $0 OUT_DIR [--linaro FILE] [--arm-gnu FILE] [--fidl-modern DIR]" >&2; exit 1; }
 OUT=$(realpath -m "$1"); shift
 LINARO_FILE=
+ARM_GNU_FILE=
 FIDL_MODERN="$ROOT/buildtools/fidl-modern"
 while [ $# -gt 0 ]; do
   case $1 in
     --linaro) LINARO_FILE=$(realpath "$2"); shift 2 ;;
+    --arm-gnu) ARM_GNU_FILE=$(realpath "$2"); shift 2 ;;
     --fidl-modern) FIDL_MODERN=$(realpath "$2"); shift 2 ;;
     *) echo "unknown option: $1" >&2; exit 1 ;;
   esac
@@ -139,17 +153,31 @@ if [ "$NORA_LINE" = NORA-dev ]; then
     buildtools/linux-x64
 fi
 
-# Linaro's GCC, renamed to the directory the build expects.
-echo "== gcc-linaro"
-if [ -z "$LINARO_FILE" ]; then
-  LINARO_FILE="$W/$LINARO_NAME"
-  curl -fL -o "$LINARO_FILE" "$LINARO_URL"
+# The aarch64 Linux GCC, renamed to the directory the build expects:
+# Linaro's on NORA, Arm's on NORA-dev.
+if [ "$NORA_LINE" = NORA ]; then
+  echo "== gcc-linaro"
+  if [ -z "$LINARO_FILE" ]; then
+    LINARO_FILE="$W/$LINARO_NAME"
+    curl -fL -o "$LINARO_FILE" "$LINARO_URL"
+  fi
+  echo "$LINARO_SHA256  $LINARO_FILE" | sha256sum -c --quiet
+  mkdir -p "$W/l/prebuilts"
+  tar -xJf "$LINARO_FILE" -C "$W/l/prebuilts"
+  mv "$W/l/prebuilts/${LINARO_NAME%.tar.xz}" "$W/l/prebuilts/gcc-linaro-7.5.0-2019.12"
+  pack nora-gcc-linaro-7.5.0-2019.12.tar.xz "$W/l" prebuilts/gcc-linaro-7.5.0-2019.12
+else
+  echo "== arm-gnu-toolchain"
+  if [ -z "$ARM_GNU_FILE" ]; then
+    ARM_GNU_FILE="$W/$ARM_GNU_NAME"
+    curl -fL -o "$ARM_GNU_FILE" "$ARM_GNU_URL"
+  fi
+  echo "$ARM_GNU_SHA256  $ARM_GNU_FILE" | sha256sum -c --quiet
+  mkdir -p "$W/a/prebuilts"
+  tar -xJf "$ARM_GNU_FILE" -C "$W/a/prebuilts"
+  mv "$W/a/prebuilts/${ARM_GNU_NAME%.tar.xz}" "$W/a/prebuilts/arm-gnu-toolchain-12.2.rel1"
+  pack nora-arm-gnu-toolchain-12.2.rel1.tar.xz "$W/a" prebuilts/arm-gnu-toolchain-12.2.rel1
 fi
-echo "$LINARO_SHA256  $LINARO_FILE" | sha256sum -c --quiet
-mkdir -p "$W/l/prebuilts"
-tar -xJf "$LINARO_FILE" -C "$W/l/prebuilts"
-mv "$W/l/prebuilts/${LINARO_NAME%.tar.xz}" "$W/l/prebuilts/gcc-linaro-7.5.0-2019.12"
-pack nora-gcc-linaro-7.5.0-2019.12.tar.xz "$W/l" prebuilts/gcc-linaro-7.5.0-2019.12
 
 # bazel and its repository cache: analysing the targets nora/build.sh
 # builds, in fresh output bases with an empty cache, downloads every
