@@ -69,7 +69,7 @@
     <project name="busybox"
              path="third_party/busybox"
              remote="https://github.com/mirror/busybox"
-             revision="509f987e1677e7438d07dae8998565f9a7170333"/>
+             revision="1a64f6a20aaf6ea4dbba68bbfa8cc1ab7e5c57c4"/>
     <project name="crosvm"
              path="third_party/crosvm"
              remote="https://github.com/OpenTrustGroup/crosvm"
