@@ -191,8 +191,12 @@ curl -fL -o "$B/bazelisk/bin/bazelbuild/bazel-$BAZEL_VERSION-linux-x86_64" \
 echo "$BAZEL_SHA256  $B/bazelisk/bin/bazelbuild/bazel-$BAZEL_VERSION-linux-x86_64" |
   sha256sum -c --quiet
 chmod 755 "$B/bazelisk/bin/bazelbuild/bazel-$BAZEL_VERSION-linux-x86_64"
+# The subshell's status is taken after it ends, not with `( ... ) || ...`:
+# bash ignores set -e in a command whose status is tested, everywhere
+# inside it, and a failed analysis would then leave an incomplete cache.
+set +e
 (
-  set +u
+  set -e +u
   cd "$ROOT"
   unset FUCHSIA_DIR FUCHSIA_CONFIG FUCHSIA_OUT_DIR FUCHSIA_BUILD_DIR
   source scripts/env.sh >/dev/null 2>&1
@@ -212,7 +216,10 @@ chmod 755 "$B/bazelisk/bin/bazelbuild/bazel-$BAZEL_VERSION-linux-x86_64"
        --repository_cache="$B/repos" "${targets[@]}" &&
      bazelisk --output_base="$W/ob-$ws" shutdown)
   done
-) > "$W/bazel.log" 2>&1 || { tail -20 "$W/bazel.log" >&2; exit 1; }
+) > "$W/bazel.log" 2>&1
+status=$?
+set -e
+[ $status = 0 ] || { tail -20 "$W/bazel.log" >&2; exit 1; }
 pack nora-bazel.tar.xz "$W/bz" out/nora-bazel
 
 # QEMU's subprojects, as `meson subprojects download` makes them: each wrap's
