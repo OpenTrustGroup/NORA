@@ -3,6 +3,11 @@ genrule(
     srcs = [
         ":gen_init_cpio_x64",
         ":generate-cpio-rootfs",
+        # generate-cpio-rootfs declares only its file list, but this rule
+        # packs the files it writes from these trees: list them, so that a
+        # change to their content, not only to the list, rebuilds the image.
+        "@gen_rootfs//:all",
+        "@busybox//:all",
         "@ree//rprocd",
         "@ree//nblruncmd",
         "@ree//gzfs_fuse:gzfs_d",
