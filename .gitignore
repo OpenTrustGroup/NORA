@@ -13,6 +13,7 @@
 /third_party/boringssl/
 /third_party/busybox/
 /third_party/crosvm/
+/third_party/crosvm-crates/
 /third_party/dropbear/
 /third_party/fdt/
 /third_party/gflags/

@@ -75,6 +75,11 @@
              remote="https://github.com/OpenTrustGroup/crosvm"
              remotebranch="NORA-dev"
              revision="remotes/origin/NORA-dev"/>
+    <project name="crosvm-crates"
+             path="third_party/crosvm-crates"
+             remote="https://github.com/OpenTrustGroup/crosvm-crates"
+             remotebranch="NORA-dev"
+             revision="remotes/origin/NORA-dev"/>
     <project name="dropbear"
              path="third_party/dropbear"
              remote="https://github.com/OpenTrustGroup/dropbear"
