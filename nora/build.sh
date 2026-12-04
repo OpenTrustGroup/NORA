@@ -177,9 +177,6 @@ if [ "$PROJECT" = venus-ci ]; then
   ln -sfn "$BAZEL_REE_OUT/linux" out/build-linux
 fi
 
-# The combo images' rules do not list the boot shim as an input: rebuild
-# them each time, so that a changed shim reaches them.
-rm -f "$d"/bootdata-combo-qemu-virt*.bin
 fx build
 
 bazel_ree //:linux-image-6.6 //:linux-rootfs
