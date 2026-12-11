@@ -75,6 +75,12 @@
              remote="https://github.com/OpenTrustGroup/crosvm"
              remotebranch="NORA-dev"
              revision="remotes/origin/NORA-dev"/>
+    <!-- crosvm's third_party/minijail submodule, at the commit crosvm names
+         (jiri does not fetch submodules); upstream, unchanged. -->
+    <project name="minijail"
+             path="third_party/crosvm/third_party/minijail"
+             remote="https://github.com/google/minijail"
+             revision="7845d89927a82dbdcdee6276837cd0978f69ba19"/>
     <project name="crosvm-crates"
              path="third_party/crosvm-crates"
              remote="https://github.com/OpenTrustGroup/crosvm-crates"
