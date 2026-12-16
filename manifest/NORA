@@ -70,6 +70,16 @@
              path="third_party/busybox"
              remote="https://github.com/mirror/busybox"
              revision="509f987e1677e7438d07dae8998565f9a7170333"/>
+    <project name="crashpad"
+             path="third_party/crashpad"
+             remote="https://github.com/OpenTrustGroup/crashpad"
+             remotebranch="NORA"
+             revision="remotes/origin/NORA"/>
+    <project name="mini_chromium"
+             path="third_party/crashpad/third_party/mini_chromium/mini_chromium"
+             remote="https://github.com/OpenTrustGroup/mini_chromium"
+             remotebranch="NORA"
+             revision="remotes/origin/NORA"/>
     <project name="dropbear"
              path="third_party/dropbear"
              remote="https://github.com/OpenTrustGroup/dropbear"

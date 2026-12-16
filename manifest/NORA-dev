@@ -70,6 +70,16 @@
              path="third_party/busybox"
              remote="https://github.com/mirror/busybox"
              revision="1a64f6a20aaf6ea4dbba68bbfa8cc1ab7e5c57c4"/>
+    <project name="crashpad"
+             path="third_party/crashpad"
+             remote="https://github.com/OpenTrustGroup/crashpad"
+             remotebranch="NORA"
+             revision="remotes/origin/NORA"/>
+    <project name="mini_chromium"
+             path="third_party/crashpad/third_party/mini_chromium/mini_chromium"
+             remote="https://github.com/OpenTrustGroup/mini_chromium"
+             remotebranch="NORA"
+             revision="remotes/origin/NORA"/>
     <project name="crosvm"
              path="third_party/crosvm"
              remote="https://github.com/OpenTrustGroup/crosvm"
