@@ -42,12 +42,12 @@ is this repository's tag and, in each fork and in zircon, the tag
 `NORA-<version>`, and its locked manifest `manifest/NORA-<version>` pins
 every project there: this repository, the forks and zircon at that tag, the
 rest at the commits `manifest/NORA` pins. To check out a release (here
-v2.1.0), import that manifest at the release's tag instead:
+v2.1.1), import that manifest at the release's tag instead:
 
 ```xml
-    <import name="NORA" manifest="manifest/NORA-v2.1.0" root=""
+    <import name="NORA" manifest="manifest/NORA-v2.1.1" root=""
             remote="https://github.com/OpenTrustGroup/NORA"
-            revision="refs/tags/NORA-v2.1.0"/>
+            revision="refs/tags/NORA-v2.1.1"/>
 ```
 
 ### NORA-dev
